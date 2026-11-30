@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentic AI Lab · Week 2 + Week 3</title>
+  <style>
+    :root { --bg:#0b1220; --card:#17243a; --line:#30425f; --text:#f2f7ff; --muted:#acbed8; --mint:#52dfbd; --blue:#86aaf9; --red:#ffb8ac; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.5 Inter, system-ui, -apple-system, Segoe UI, sans-serif; background:radial-gradient(circle at 75% 0%,#1c365c 0,#0b1220 55%); color:var(--text); min-height:100vh; }
+    main { width:min(1040px,calc(100% - 32px)); margin:38px auto 60px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .eyebrow { color:var(--mint); font-size:12px; letter-spacing:.14em; font-weight:800; text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4vw,46px); line-height:1.1; margin:8px 0 10px; letter-spacing:-.04em; }
+    h2 { font-size:24px; margin:0 0 8px; letter-spacing:-.025em; }
+    h3 { margin:8px 0; }
+    p { color:var(--muted); margin:8px 0 16px; }
+    .pill { border:1px solid var(--line); border-radius:100px; padding:8px 12px; font-size:12px; color:var(--muted); white-space:nowrap; }
+    .tabs { display:flex; gap:8px; margin:28px 0 20px; }
+    button { cursor:pointer; border:0; border-radius:10px; font:inherit; font-weight:750; }
+    .tab { background:#1b2a42; color:#c3d0e4; padding:12px 18px; }
+    .tab.active { background:var(--mint); color:#06251d; }
+    section[hidden] { display:none; }
+    .grid { display:grid; grid-template-columns:1.1fr .9fr; gap:20px; }
+    .card { background:#142239f1; border:1px solid var(--line); border-radius:18px; padding:23px; box-shadow:0 16px 30px #0002; }
+    label { display:block; margin:12px 0 6px; color:#e7effc; font-size:13px; font-weight:700; }
+    input,textarea,select { display:block; width:100%; background:#0d1a2e; color:var(--text); border:1px solid #425571; border-radius:10px; padding:13px; font:inherit; outline:none; }
+    input:focus,textarea:focus { border-color:var(--mint); }
+    textarea { resize:vertical; min-height:100px; }
+    .primary { background:var(--mint); color:#072a22; padding:12px 17px; margin-top:14px; }
+    .secondary { background:#273a58; color:#e8f0ff; padding:10px 14px; margin:6px 5px 0 0; }
+    button:hover { filter:brightness(1.08); } button:disabled { opacity:.6; cursor:wait; }
+    .stat { color:var(--muted); font-size:13px; margin:8px 0; }
+    .result { white-space:pre-wrap; overflow-wrap:anywhere; padding:16px; background:#0e1c30; border:1px solid var(--line); border-radius:12px; margin-top:14px; }
+    .source { padding:12px 0; border-bottom:1px solid var(--line); font-size:13px; }
+    .source:last-child { border:0; }
+    .source b { color:#d5f9ed; }
+    .source div { color:var(--muted); margin-top:3px; }
+    .small { color:var(--muted); font-size:12px; }
+    .tag { display:inline-block; color:#0d3228; background:var(--mint); font-size:12px; border-radius:7px; padding:4px 7px; margin:0 4px 5px 0; }
+    .alert { color:var(--red); }
+    .draft { padding:15px 0; border-bottom:1px solid var(--line); }
+    .draft:last-child { border:0; }
+    .draft pre { font:14px/1.5 inherit; white-space:pre-wrap; overflow-wrap:anywhere; color:#dfebff; }
+    .log { padding-left:18px; color:var(--muted); font-size:13px; }
+    footer { color:#859cb9; margin-top:28px; font-size:12px; }
+    @media(max-width:760px) { .grid { grid-template-columns:1fr; } .top { display:block; } .pill { display:inline-block; margin-top:12px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div><div class="eyebrow">Gen Academy · Certification lab</div>
+  <h1>One knowledge base.<br />Two AI projects.</h1>
+  <p>Document-grounded answers for Week 2. A stateful, reviewed go-to-market workflow for Week 3.</p></div>
+  <span class="pill" id="modelStatus">Checking model configuration…</span></div>
+  <div class="tabs"><button class="tab active" id="tab2" onclick="switchTab(2)">Week 2 · RAG Q&A</button><button class="tab" id="tab3" onclick="switchTab(3)">Week 3 · GTM Agent</button></div>
+  <section id="week2">
+    <div class="grid">
+      <div class="card"><div class="eyebrow">Project 1 · Enterprise policy Q&A adaptation</div><h2>Ask the knowledge base</h2>
+      <p>Searches real course handout summaries and a sample product brief with hybrid lexical + dense LSA vector retrieval. Every answer points back to a source chunk.</p>
+      <form id="qaForm"><label for="question">Your question</label><textarea id="question" placeholder="What do I have to submit for Week 2?" required></textarea><button class="primary" type="submit">Find grounded answer</button></form>
+      <div class="small" style="margin-top:16px">Try one of these:</div>
+      <button class="secondary" onclick="sample('What are the Week 2 deliverables?')">Deliverables</button>
+      <button class="secondary" onclick="sample('What is the final project deadline and passing exam score?')">Cross-document</button>
+      <button class="secondary" onclick="sample('How much does the course cost?')">Unanswerable</button></div>
+      <div class="card"><div class="eyebrow">Evidence panel</div><h2>Answer & citations</h2><div class="small" id="qaStatus">Ask a question to inspect retrieved documents.</div>
+      <div class="result" id="answer" hidden></div><h3 id="sourcesTitle" hidden>Retrieved source chunks</h3><div id="sources"></div></div>
+    </div>
+  </section>
+  <section id="week3" hidden>
+    <div class="grid">
+      <div class="card"><div class="eyebrow">Project 3D · GTM agent</div><h2>Launch content studio</h2>
+      <p>An orchestrated workflow retrieves product evidence, plans the campaign, creates four formats, runs a separate review, saves state, and pauses for human approval.</p>
+      <form id="campaignForm">
+        <label for="product">Product (use the fictional sample)</label><input id="product" value="StudySprint" required />
+        <label for="audience">Target audience</label><input id="audience" value="college students balancing classes and part-time jobs" required />
+        <label for="goal">Campaign goal</label><input id="goal" value="plan their study time around busy schedules" required />
+        <label for="tone">Tone</label><input id="tone" value="clear, encouraging, practical" required />
+        <button class="primary" type="submit">Run agent workflow</button>
+      </form><p class="small">The sample product is fictional. This app never sends emails, posts content or spends money.</p></div>
+      <div class="card"><div class="eyebrow">Human-in-the-loop</div><h2>Workflow report</h2>
+        <div id="campaignStatus" class="small">Run the campaign to see tool use, errors, generated drafts, and a human approval gate.</div>
+        <div id="campaignResult" hidden>
+          <h3>Tool call history</h3><ol id="toolLog" class="log"></ol>
+          <h3>Reviewer verdict</h3><div class="result" id="review"></div>
+          <h3>Campaign drafts</h3><div id="drafts"></div>
+          <button class="primary" id="approveBtn" onclick="approveCurrent()">I reviewed it · approve export</button>
+          <button class="secondary" id="exportBtn" onclick="exportCurrent()" disabled>Export approved content</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer>Educational prototype · Source-grounded claims only · No confidential agency or customer data · Configure a live model before recording an AI-generation demo.</footer>
+</main>
+<script>
+let currentCampaign = null;
+const byId = id => document.getElementById(id);
+function switchTab(n) { byId('week2').hidden = n!==2; byId('week3').hidden = n!==3; byId('tab2').classList.toggle('active',n===2); byId('tab3').classList.toggle('active',n===3); }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function api(url, options={}) { const r=await fetch(url,options); let data=await r.json(); if(!r.ok) throw Error(data.detail || `HTTP ${r.status}`); return data; }
+const post = (url, data) => api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+api('/api/health').then(s => byId('modelStatus').textContent = s.model_enabled?`Model active · ${s.model}`:'Local retrieval working · AI model not configured').catch(()=>byId('modelStatus').textContent='Backend unavailable');
+function sample(q) { byId('question').value=q; byId('qaForm').requestSubmit(); }
+byId('qaForm').addEventListener('submit',async e=>{e.preventDefault();byId('qaStatus').textContent='Retrieving evidence…';byId('answer').hidden=true;byId('sourcesTitle').hidden=true;byId('sources').innerHTML='';
+  try {const out=await post('/api/ask',{question:byId('question').value});byId('answer').textContent=out.answer;byId('answer').hidden=false;byId('qaStatus').textContent=`Mode: ${out.mode}`;byId('sourcesTitle').hidden=false;byId('sources').innerHTML=out.sources.map(s=>`<div class="source"><b>[${escapeHtml(s.id)}]</b> · ${escapeHtml(s.heading)} <span class="tag">Score ${s.score}</span><div>${escapeHtml(s.text)}</div></div>`).join('')||'<p>No source passed the retrieval threshold.</p>';}
+  catch(err){byId('qaStatus').textContent=err.message;}
+});
+byId('campaignForm').addEventListener('submit',async e=>{e.preventDefault();byId('campaignStatus').textContent='Running retrieval, generation and review…';byId('campaignResult').hidden=true;
+  const params={product:byId('product').value,audience:byId('audience').value,goal:byId('goal').value,tone:byId('tone').value};
+  try {const out=await post('/api/agent/run',params);currentCampaign=out.id;byId('campaignStatus').textContent=`Campaign ${out.id} · ${out.mode} · ${out.status}`;byId('campaignResult').hidden=false;
+  byId('toolLog').innerHTML=out.log.map(s=>`<li><b>${escapeHtml(s.tool)}</b>: ${escapeHtml(s.detail)}</li>`).join('');
+  byId('review').textContent=`${out.review.pass?'Review checks passed':'Manual review needed'}: ${out.review.notes}`;
+  byId('drafts').innerHTML=Object.entries(out.drafts).map(([k,v])=>`<div class="draft"><h3>${escapeHtml(k.toUpperCase())}</h3><pre>${escapeHtml(v)}</pre></div>`).join('');
+  byId('approveBtn').disabled=false;byId('exportBtn').disabled=true;
+  } catch(err) {byId('campaignStatus').textContent=err.message;}
+});
+async function approveCurrent(){if(!currentCampaign)return;if(!confirm('Confirm you reviewed the draft claims and want to enable manual export?'))return;try{await post(`/api/agent/${currentCampaign}/approve`,{});byId('campaignStatus').textContent='Approved for manual export. No content has been sent or posted.';byId('approveBtn').disabled=true;byId('exportBtn').disabled=false;}catch(err){alert(err.message);}}
+async function exportCurrent(){if(!currentCampaign)return;try{const r=await fetch(`/api/agent/${currentCampaign}/export`);if(!r.ok)throw Error((await r.json()).detail);const content=await r.text();const blob=new Blob([content],{type:'text/markdown'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`gtm_campaign_${currentCampaign}.md`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(err){alert(err.message);}}
+</script>
+</body>
+</html>
